@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Camera Bridge</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+</head>
+<body>
+    <video id="video" autoplay muted playsinline style="width: 100%; max-width: 500px;"></video>
+    <button onclick="ambilAbsen()">Absen Sekarang</button>
+
+    <script>
+        // Logika akses kamera yang "bebas" karena di-host di Vercel/GitHub
+        async function startCam() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true, 
+                    audio: true // Mic juga bisa diakses
+                });
+                document.getElementById('video').srcObject = stream;
+            } catch (err) {
+                alert("Error akses kamera: " + err);
+            }
+        }
+
+        async function ambilAbsen() {
+            // Ambil Lokasi
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const payload = {
+                    nama: "User A",
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                    descriptor: "[1,2,3...]" // Hasil face-api
+                };
+
+                // Kirim data ke URL GAS (Web App Exec URL)
+                await fetch('URL_GAS_DEPLOYMENT_ANDA', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                alert("Absen Berhasil!");
+            });
+        }
+
+        startCam();
+    </script>
+</body>
+</html>
